@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Africa rice statistics</title>
+<meta name="claude:search" content="Interactive observatory of rice production, trade, consumption and self-sufficiency in 55 African countries from 1961 to 2024, built on FAOSTAT and USDA PSD data. Pick a country or region to see its self-sufficiency and import dependency ratios, yield, per capita consumption and a rule-based policy diagnostic, run a self-sufficiency scenario, rank countries and download figures, tables and a country report. A statistics dashboard with a choropleth map of Africa.">
+<meta name="description" content="Rice self-sufficiency, import dependency, production, yield and consumption for every African country, 1961–2024, from FAOSTAT and USDA, with policy diagnostics and downloadable reports.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header id="top">
+  <a class="brand" href="#map"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V12" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="16" cy="7" rx="3" ry="5" fill="#e2b33c"/><ellipse cx="10.5" cy="13" rx="2.6" ry="4.4" transform="rotate(-35 10.5 13)" fill="#e2b33c"/><ellipse cx="21.5" cy="13" rx="2.6" ry="4.4" transform="rotate(35 21.5 13)" fill="#e2b33c"/><ellipse cx="11" cy="20" rx="2.4" ry="4" transform="rotate(-40 11 20)" fill="#e2b33c"/><ellipse cx="21" cy="20" rx="2.4" ry="4" transform="rotate(40 21 20)" fill="#e2b33c"/></svg><span>Africa rice statistics</span></a>
+  <nav class="scroll" aria-label="Sections">
+    <a href="#map">Map</a><a href="#profile">Profile</a><a href="#policy">Diagnostic</a><a href="#science">Scientific report</a><a href="#scenario">Scenario lab</a><a href="#rank">Rankings</a><a href="#compare">Compare</a><a href="#studio">Chart studio</a><a href="#sources">FAO vs USDA</a><a href="#methods">Methods and data</a><a href="#update" class="adminonly">Update data</a>
+  </nav>
+  <div class="seg" role="radiogroup" aria-label="Data source">
+    <button id="src-fao" role="radio" aria-checked="true" data-src="fao">FAOSTAT</button>
+    <button id="src-usda" role="radio" aria-checked="false" data-src="usda">USDA</button>
+  </div>
+  <div class="seg lang" role="radiogroup" aria-label="Language" data-noi18n>
+    <button role="radio" aria-checked="true" data-lang="en" lang="en" title="English">EN</button>
+    <button role="radio" aria-checked="false" data-lang="fr" lang="fr" title="Français">FR</button>
+  </div>
+</header>
+
+<main>
+<section id="map" class="band hero">
+  <div class="wrap">
+    <div class="herotop">
+      <div class="herotext">
+        <p class="kicker" id="h-kick">Loading the data…</p>
+        <h1 id="h-title">Rice in Africa, 1961–2024</h1>
+        <p class="lead" id="h-lead"></p>
+      </div>
+      <div class="figs" id="h-figs"></div>
+    </div>
+    <div class="ichips scroll" id="m-chips" role="tablist" aria-label="Map indicator"></div>
+    <div class="mapgrid">
+      <div class="mapbox">
+        <svg id="m-svg" role="img" aria-label="Map of Africa coloured by the selected rice indicator"></svg>
+        <div id="m-tip" class="tip" hidden></div>
+        <div class="maptools">
+          <label class="check light"><input type="checkbox" id="m-lab" checked> Values on map</label>
+          <label class="check light"><input type="checkbox" id="m-bub"> Bubbles sized by apparent consumption</label>
+          <div class="dl light" data-plot="m-svg"></div>
+        </div>
+      </div>
+      <aside class="mappanel">
+        <div class="yearrow">
+          <button id="m-play" class="btn gold" aria-label="Play the years">Play</button>
+          <input id="m-year" type="range" min="1961" max="2024" value="2023" aria-label="Year">
+          <output id="m-yl" for="m-year">2023</output>
+        </div>
+        <div class="afv"><span id="m-afl">Africa</span><b id="m-afv"></b><i id="m-afd"></i></div>
+        <p class="pq" id="m-def"></p>
+        <div class="classes" id="m-cls" aria-label="Classes: click to highlight"></div>
+        <div class="tops">
+          <div><h3 id="m-toph">Highest</h3><ol id="m-top"></ol></div>
+          <div><h3 id="m-both">Lowest</h3><ol id="m-bot"></ol></div>
+        </div>
+        <p class="small" id="m-src"></p>
+      </aside>
+    </div>
+    <p class="photocredit">Background photo: rice fields at Agnivorano Nord, Madagascar, by Ariarymadachoix, <a href="https://commons.wikimedia.org/wiki/File:Rizi%C3%A8res_d%27Agnivorano_Nord_04.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, CC0 (public domain).</p>
+  </div>
+</section>
+
+<section id="profile" class="band">
+  <div class="wrap">
+    <div class="sechead">
+      <div>
+        <h2 id="p-title">Africa</h2>
+        <p class="sub" id="p-sub"></p>
+      </div>
+      <div class="ctl">
+        <label for="scope">Country or region</label>
+        <select id="scope"></select>
+      </div>
+    </div>
+    <div class="tiles" id="p-tiles"></div>
+    <div class="qual" id="p-qual"></div>
+    <div class="actions">
+      <button class="btn" id="b-report">Generate report</button>
+      <button class="btn ghost" id="b-csv">Download annual data (CSV)</button>
+      <button class="btn ghost" id="b-copylink">Copy link to this profile</button>
+      <span class="note" id="p-note"></span>
+    </div>
+    <div class="charts">
+      <figure class="card wide"><figcaption><b>Production and apparent consumption</b><span>Milled equivalent, thousand tonnes. The shaded gap is met by net imports.</span></figcaption><div class="plot" id="c-gap"></div><div class="dl" data-plot="c-gap"></div></figure>
+      <figure class="card"><figcaption><b>Self-sufficiency and import dependency</b><span>Percent of apparent consumption</span></figcaption><div class="plot" id="c-ssr"></div><div class="dl" data-plot="c-ssr"></div></figure>
+      <figure class="card"><figcaption><b>Area, yield and production</b><span>Index, 1961–63 = 100 (yield in t/ha on hover)</span></figcaption><div class="plot" id="c-ayp"></div><div class="dl" data-plot="c-ayp"></div></figure>
+      <figure class="card"><figcaption><b>Population and per capita consumption</b><span>Million people; kg per capita per year</span></figcaption><div class="plot" id="c-pop"></div><div class="dl" data-plot="c-pop"></div></figure>
+      <figure class="card"><figcaption><b>Trade</b><span>Imports and exports, kt milled; import bill (FAOSTAT only)</span></figcaption><div class="plot" id="c-trade"></div><div class="dl" data-plot="c-trade"></div></figure>
+      <figure class="card" id="f-nut"><figcaption><b>Rice in the diet</b><span>Share of dietary energy and protein supply (FAOSTAT food balance sheets)</span></figcaption><div class="plot" id="c-nut"></div><div class="dl" data-plot="c-nut"></div></figure>
+      <figure class="card"><figcaption><b>Sources of change</b><span>Annual log growth, % per year: production = area + yield; consumption = population + per capita consumption</span></figcaption><div class="plot" id="c-dec"></div><div class="dl" data-plot="c-dec"></div></figure>
+    </div>
+    <h3>Indicators by period</h3>
+    <div class="scroll"><table id="t-per" class="num"></table></div>
+    <div class="actions"><button class="btn ghost" id="b-tper">Download table (CSV)</button><button class="btn ghost" id="b-tdec">Download growth decomposition (CSV)</button></div>
+    <h3>Growth decomposition between periods</h3>
+    <div class="scroll"><table id="t-dec" class="num"></table></div>
+  </div>
+</section>
+
+<section id="policy" class="band alt">
+  <div class="wrap">
+    <div class="sechead">
+      <div>
+        <h2 id="d-title">Diagnostic</h2>
+        <p class="sub">Rule-based reading of the indicators for the country or region selected above. The rules describe where the numbers point; they do not estimate the effect of any policy.</p>
+      </div>
+      <span class="badge" id="d-type"></span>
+    </div>
+    <div class="diag">
+      <div><h3>What the data show</h3><dl id="d-find"></dl></div>
+      <div><h3>Policy options to examine</h3><div id="d-opts"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="science" class="band">
+  <div class="wrap">
+    <div class="sechead">
+      <div>
+        <h2 id="sc-title">Scientific report</h2>
+        <p class="sub">A full paper in IMRAD format (introduction, methods, results, discussion, conclusion) for the country or region selected in the profile, with all figures, tables, a data-quality check and policy recommendations. Every number comes from the selected data source.</p>
+      </div>
+      <div class="ctl"><label for="sc-scope">Country or region</label><select id="sc-scope"></select></div>
+    </div>
+    <div class="actions"><button class="btn" id="sc-go">Write the scientific report</button><button class="btn ghost" id="sc-html" disabled>Download (HTML)</button><button class="btn ghost" id="sc-print" disabled>Print or save as PDF</button><span class="note" id="sc-msg"></span></div>
+    <article id="sc-body" class="paper" hidden></article>
+  </div>
+</section>
+
+<section id="scenario" class="band">
+  <div class="wrap">
+    <div class="sechead">
+      <div>
+        <h2>Scenario lab: when could self-sufficiency be reached?</h2>
+        <p class="sub" id="s-sub">Projects production and apparent consumption from the 2022–24 average under constant growth rates. Defaults are the 2000–2024 trends of the selected country or region. This is arithmetic, not a forecast.</p>
+      </div>
+    </div>
+    <div class="scen">
+      <form id="s-form" class="sform">
+        <label for="s-y">Yield growth, % a year <output id="s-yv"></output></label><input id="s-y" type="range" min="-2" max="8" step="0.1">
+        <label for="s-a">Harvested area growth, % a year <output id="s-av"></output></label><input id="s-a" type="range" min="-3" max="8" step="0.1">
+        <label for="s-n">Population growth, % a year <output id="s-nv"></output></label><input id="s-n" type="range" min="0" max="4" step="0.1">
+        <label for="s-c">Per capita consumption growth, % a year <output id="s-cv"></output></label><input id="s-c" type="range" min="-3" max="5" step="0.1">
+        <label for="s-h">Horizon</label><select id="s-h"><option>2030</option><option selected>2035</option><option>2040</option><option>2050</option></select>
+        <label for="s-t">Target SSR, %</label><input id="s-t" type="number" min="10" max="150" step="5" value="100">
+        <div class="presets"><button type="button" class="btn ghost" id="s-trend">Trends since 2000</button><button type="button" class="btn ghost" id="s-push">Yield push</button><button type="button" class="btn ghost" id="s-cap">Demand slowdown</button></div>
+      </form>
+      <div>
+        <div class="scenout" id="s-out"></div>
+        <div class="plot tall" id="c-scen"></div><div class="dl" data-plot="c-scen"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="rank" class="band alt">
+  <div class="wrap">
+    <div class="sechead">
+      <div><h2>Rankings</h2><p class="sub">All countries in the selected source. Click a column to sort, a row to open the profile.</p></div>
+      <div class="ctl row">
+        <div><label for="r-per">Period</label><select id="r-per"></select></div>
+        <div><label for="r-reg">Region</label><select id="r-reg"><option value="">All Africa</option></select></div>
+        <div><label for="r-q">Search</label><input id="r-q" type="search" placeholder="Country"></div>
+      </div>
+    </div>
+    <div class="scroll tablebox"><table id="t-rank" class="num sortable"></table></div>
+    <div class="actions"><button class="btn ghost" id="b-rank">Download rankings (CSV)</button></div>
+    <figure class="card wide"><figcaption><b>Yield and self-sufficiency</b><span>Bubble size: apparent consumption. Producers with more than 10,000 ha.</span></figcaption><div class="plot tall" id="c-scat"></div><div class="dl" data-plot="c-scat"></div></figure>
+  </div>
+</section>
+
+<section id="compare" class="band">
+  <div class="wrap">
+    <div class="sechead">
+      <div><h2>Compare countries and regions</h2><p class="sub">Add up to eight countries or regions.</p></div>
+      <div class="ctl row">
+        <div><label for="k-add">Add</label><select id="k-add"></select></div>
+        <div><label for="k-ind">Indicator</label><select id="k-ind">
+          <option value="SSR">Self-sufficiency ratio (%)</option><option value="IDR">Import dependency ratio (%)</option><option value="Y">Paddy yield (t/ha)</option>
+          <option value="c">Per capita consumption (kg/yr)</option><option value="Qm">Production (kt milled)</option><option value="C">Apparent consumption (kt milled)</option>
+          <option value="M">Imports (kt milled)</option><option value="A">Harvested area (kha)</option><option value="esh">Share of dietary energy (%)</option></select></div>
+        <div><label for="k-sm">Smoothing</label><select id="k-sm"><option value="1">None</option><option value="3" selected>3-year mean</option><option value="5">5-year mean</option></select></div>
+      </div>
+    </div>
+    <div class="chips" id="k-chips"></div>
+    <div class="plot tall" id="c-cmp"></div><div class="dl" data-plot="c-cmp"></div>
+  </div>
+</section>
+
+<section id="studio" class="band studio">
+  <div class="wrap">
+    <div class="sechead">
+      <div><h2>Chart studio</h2><p class="sub">Pick a chart, any rice indicator or combination of indicators, a year and the countries or regions to show. Every chart downloads as PNG, SVG or CSV.</p></div>
+    </div>
+    <div class="ichips scroll light" id="st-types" role="tablist" aria-label="Chart type"></div>
+    <div class="studiogrid">
+      <form class="stform" id="st-form">
+        <div data-show="i1"><label for="st-i1" id="st-l1">Indicator</label><select id="st-i1"></select></div>
+        <div data-show="i2"><label for="st-i2" id="st-l2">Second indicator</label><select id="st-i2"></select></div>
+        <div data-show="i3"><label for="st-i3">Bubble size</label><select id="st-i3"></select></div>
+        <div data-show="y"><label for="st-y">Year <output id="st-yv"></output></label><input type="range" id="st-y"></div>
+        <div data-show="yy" class="two"><div><label for="st-y0">From</label><select id="st-y0"></select></div><div><label for="st-y1">To</label><select id="st-y1"></select></div></div>
+        <div data-show="reg"><label for="st-reg">Countries shown</label><select id="st-reg"><option value="">All Africa</option></select></div>
+        <div data-show="sc"><label for="st-add">Countries and regions</label><select id="st-add"></select><div class="chips" id="st-chips"></div></div>
+        <div data-show="log"><label class="check"><input type="checkbox" id="st-log"> Logarithmic scale</label></div>
+        <p class="note" id="st-help"></p>
+      </form>
+      <div>
+        <p class="insight" id="st-ins"></p>
+        <div class="plot xtall" id="c-studio"></div><div class="dl" data-plot="c-studio"></div>
+      </div>
+    </div>
+    <details class="cat"><summary>All rice indicators and their definitions</summary><div class="scroll"><table id="st-cat"></table></div></details>
+  </div>
+</section>
+
+<section id="sources" class="band alt">
+  <div class="wrap">
+    <div class="sechead">
+      <div><h2 id="v-title">FAOSTAT and USDA side by side</h2><p class="sub">Same formulas, two data systems. Gaps between them are a measure of statistical uncertainty.</p></div>
+      <div class="ctl"><label class="check"><input type="checkbox" id="v-common" checked> Common countries only for aggregates</label></div>
+    </div>
+    <div class="charts">
+      <figure class="card"><figcaption><b>Self-sufficiency ratio</b><span>%</span></figcaption><div class="plot" id="c-v1"></div><div class="dl" data-plot="c-v1"></div></figure>
+      <figure class="card"><figcaption><b>Production</b><span>kt milled</span></figcaption><div class="plot" id="c-v2"></div><div class="dl" data-plot="c-v2"></div></figure>
+      <figure class="card"><figcaption><b>Imports</b><span>kt milled</span></figcaption><div class="plot" id="c-v3"></div><div class="dl" data-plot="c-v3"></div></figure>
+      <figure class="card"><figcaption><b>Per capita consumption</b><span>kg/yr</span></figcaption><div class="plot" id="c-v4"></div><div class="dl" data-plot="c-v4"></div></figure>
+    </div>
+    <div class="scroll"><table id="t-v" class="num"></table></div>
+  </div>
+</section>
+
+<section id="methods" class="band">
+  <div class="wrap methods">
+    <div>
+      <h2>Methods and data</h2>
+      <p>Every indicator follows the accounting identities of the paper on trends in African rice self-sufficiency. Production is paddy and is converted to milled equivalent with a single factor, κ = 0.67. Trade is in milled equivalent.</p>
+      <div class="eq">
+        <p><b>Production</b> Q = A × Y (paddy, t; A harvested area, ha; Y yield, t/ha)</p>
+        <p><b>Apparent consumption</b> C = κQ + M − X (milled, t)</p>
+        <p><b>Self-sufficiency ratio</b> SSR = 100 × κQ / C</p>
+        <p><b>Import dependency ratio</b> IDR = 100 × M / C</p>
+        <p><b>Per capita consumption</b> c = 1000 × C / N (kg per capita per year)</p>
+        <p><b>Self-sufficiency yield</b> Y* = C / (κA): the paddy yield that would close the gap on current area</p>
+      </div>
+      <p>Regional and continental values add up country totals before forming ratios. Country-years with negative apparent consumption (stock draw-downs or re-exports) are left out of the ratios. Period values average the components over three years, then form the ratios. Growth rates in the decomposition are annual log differences between period means; trends are least-squares slopes from 2000 to the latest year.</p>
+      <p>Changes in stocks are not observed, so apparent consumption moves with stock building and release. SSR above 100 means production exceeds apparent consumption.</p>
+    </div>
+    <div>
+      <h3>Sources</h3>
+      <dl class="srcs">
+        <dt>FAOSTAT</dt><dd id="n-fao"></dd>
+        <dt>USDA</dt><dd id="n-usda"></dd>
+      </dl>
+      <p><a href="https://www.fao.org/faostat/en/#data">FAOSTAT data portal</a> · <a href="https://apps.fas.usda.gov/psdonline/">USDA PSD Online</a> · <a href="https://data.worldbank.org/indicator/SP.POP.TOTL">World Bank population</a></p>
+      <h3>Downloads</h3>
+      <div class="actions"><button class="btn" id="b-all">Full country-year dataset, selected source (CSV)</button><button class="btn ghost" id="b-json">Raw data file (JSON)</button></div>
+      <h3>Cite</h3>
+      <p class="cite" id="cite">Aboudou, R., Feuerbacher, A. (2026). African Rice Statistics Database (ARSD), version 1.0, 1961–2024. Built on FAOSTAT, USDA PSD and World Bank WDI.</p>
+      <button class="btn ghost" id="b-cite">Copy citation</button>
+    </div>
+  </div>
+</section>
+
+<section id="update" class="band alt adminonly">
+  <div class="wrap">
+    <div class="sechead">
+      <div><h2>Update the data</h2><p class="sub">This panel is visible only on your own copy of the site (opened from your PC). Visitors to the public site do not see it. Add a new year, correct a value or load a fresh FAOSTAT or USDA extraction. Every chart, table, ranking, diagnostic and report recalculates at once, and the periods and trends move to the latest year automatically.</p></div>
+    </div>
+    <ol class="steps">
+      <li><b>Get the template.</b> It holds all current data in one table, one row per source, country and year. <div class="actions"><button class="btn ghost" id="u-tpl">Download template with current data (CSV)</button><button class="btn ghost" id="u-blank">Download empty template (CSV)</button></div></li>
+      <li><b>Edit it in Excel.</b> Change values or add rows for new years. Leave a cell empty to keep the current value. Units: hectares, tonnes (paddy for production, milled for trade), persons, thousand US$. Save as CSV.</li>
+      <li><b>Load it here.</b> The site checks every row and shows what will change before applying it. <div class="actions"><label class="btn" for="u-file">Choose CSV file</label><input type="file" id="u-file" accept=".csv,text/csv" hidden><button class="btn ghost" id="u-reset">Back to the original data</button></div></li>
+      <li><b>Make it permanent.</b> Updates are kept in this browser only. To publish them for everyone, download the two data files and replace <code>data/rice.js</code> and <code>data/rice.json</code> in the website folder and on GitHub. <div class="actions"><button class="btn ghost" id="u-js">Download data/rice.js</button><button class="btn ghost" id="u-json">Download data/rice.json</button></div></li>
+    </ol>
+    <div id="u-out" class="uout" hidden></div>
+    <p class="note" id="u-state"></p>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap foot">
+    <p>Africa rice statistics. Data: FAOSTAT (downloaded 19 December 2026) and USDA PSD. Indicators computed in the browser from country-year data, so every number can be traced and downloaded.</p>
+    <p class="small">Policy options are generated by transparent rules from the indicators and are a starting point for analysis, not advice.</p>
+  </div>
+</footer>
+
+<div id="dlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+  <div class="dlgbox">
+    <div class="dlghead"><b id="dlg-t">Report</b><span class="grow"></span><button class="btn" id="r-html">Download report (HTML)</button><button class="btn ghost" id="r-print">Print or save as PDF</button><button class="btn ghost" id="r-close">Close</button></div>
+    <div id="dlg-msg" class="note"></div>
+    <div id="r-body" class="report"></div>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="d3.min.js"></script>
+<script src="plotly.min.js"></script>
+<script src="rice.js"></script>
+<script src="africa.geo.js"></script>
+<script src="i18n.js"></script>
+<script src="engine.js"></script>
+<script src="policy.js"></script>
+<script src="report.js"></script>
+<script src="science.js"></script>
+<script src="update.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
